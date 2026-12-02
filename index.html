@@ -90,10 +90,13 @@ async function refreshContent(){
     const have = await Content.has(r.key);
     if(have) usable++;
     const onDrive = driveFiles.find(f => f.name === r.file);
+    const dv = have ? await Content.ver(r.key) : null, rv = drvVer(onDrive);
+    const newer = have && onDrive && rv > (dv || '');   // 드라이브에 더 새 판(다른 기기에서 새 묶음을 넣음)
     const row = document.createElement('div'); row.className = 'row';
-    const lab = document.createElement('div'); lab.innerHTML = '<b>' + r.title + '</b> <span class="note">' + (have ? '기기에 있음' : onDrive ? '드라이브에 있음 · 기기에 받기 필요' : '아직 없음') + (have && onDrive ? ' · 드라이브 보관됨' : '') + '</span>';
+    const lab = document.createElement('div'); lab.innerHTML = '<b>' + r.title + '</b> <span class="note">' + (have ? '기기에 있음' : onDrive ? '드라이브에 있음 · 기기에 받기 필요' : '아직 없음') + (have && onDrive ? (newer ? ' · <b>드라이브에 새 판 있음</b>' : ' · 드라이브 보관됨') : '') + (dv ? ' · 판 ' + dv : '') + '</span>';
     row.append(lab);
-    if(!have){
+    if(newer){ allOk = false; const b = document.createElement('button'); b.className = 'primary'; b.textContent = '새 판 받기'; b.onclick = () => fromDrive(r, onDrive, b); row.append(b); }
+    else if(!have){
       allOk = false;
       const b = document.createElement('button');
       if(onDrive){ b.textContent = '드라이브에서 받기'; b.onclick = () => fromDrive(r, onDrive, b); }
@@ -149,9 +152,11 @@ async function refreshAll(){
   return {d, c};
 }
 
+// 드라이브 교재 묶음의 판 번호 (올릴 때 appProperties.ver로 붙임. 판 번호 없이 올라간 옛 묶음은 '')
+function drvVer(f){ return f && f.appProperties && f.appProperties.ver ? String(f.appProperties.ver) : ''; }
 async function uploadPkg(r, blob, btn){
   if(btn) btn.disabled = true; log(r.title + ' 교재 묶음을 드라이브에 올리는 중… (크기에 따라 몇 분)');
-  try{ await Drive.saveBlob(r.file, blob, 'application/zip'); log(r.title + ' 드라이브 보관 완료'); }
+  try{ const v = await Content.ver(r.key); await Drive.saveBlob(r.file, blob, 'application/zip', {ver: v || ''}); log(r.title + ' 드라이브 보관 완료'); }
   catch(e){ log('드라이브에 올리지 못함: ' + e.message); }
   if(btn) btn.disabled = false; await refreshContent();
 }
@@ -160,11 +165,12 @@ async function uploadPkg(r, blob, btn){
 async function backfillPkgs(){
   if(busy || !Drive.token()) return;
   let files; try{ files = await Drive.list(); }catch(e){ return; }
-  const todo = []; for(const r of CFG.ROUNDS) if(await Content.has(r.key) && !files.find(f => f.name === r.file)) todo.push(r);
+  const todo = []; for(const r of CFG.ROUNDS){ if(!(await Content.has(r.key))) continue; const f = files.find(x => x.name === r.file);
+    if(!f || ((await Content.ver(r.key)) || '') > drvVer(f)) todo.push(r); }   // 드라이브에 없거나, 이 기기 판이 더 새것
   if(!todo.length) return;
   busy = true; $('#go').disabled = true;
   for(const r of todo){
-    log(r.title + ' 교재가 드라이브에 없어서 올립니다. 「보관 완료」가 뜰 때까지 이 화면에 있어 주세요.');
+    log(r.title + ' 교재를 드라이브에 올립니다(드라이브에 없거나 이 기기 판이 더 새것). 「보관 완료」가 뜰 때까지 이 화면에 있어 주세요.');
     try{ const blob = r._blob || await Content.exportZip(r.key); await uploadPkg(r, blob); delete r._blob; }
     catch(e){ log(r.title + ' 올리지 못함: ' + e.message); }
   }
@@ -232,6 +238,9 @@ $('#go').addEventListener('click', async () => {
   if(c && d && !pendingBackup && !location.hash.includes('stay')){
     try{ const r = await Sync.pull(); if(r.action === 'push' || r.merged) await Sync.push(); }catch(e){ log('기록 확인 실패: ' + e.message); return; }
     try{ await Patches.sync(); }catch(e){ console.warn('patches', e); }
+    try{ const files = await Drive.list(); for(const r of CFG.ROUNDS){ const f = files.find(x => x.name === r.file);
+        if(f && await Content.has(r.key) && drvVer(f) > ((await Content.ver(r.key)) || '')){ log(r.title + ' 교재 새 판을 드라이브에서 받습니다. 기록은 그대로입니다.'); await fromDrive(r, f, document.createElement('button')); } } }
+    catch(e){ log('교재 새 판 확인 실패: ' + e.message); }
     location.replace('app.html');
     return;
   }

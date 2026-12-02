@@ -1854,7 +1854,7 @@ function applyU(){applyMenu();applyEye();$('#bandBtn').setAttribute('aria-presse
   safe(applyU,'applyU');
   safe(()=>refreshImgs(),'pageImg');setTimeout(()=>syncImgs(),3000);
   safe(fixAdds,'fixAdds');try{if(!Store.blocked){await restoreMine();if((U.add.blanks||[]).some(b=>b.mine))saveU()}}catch(e){console.error('restore',e)}
-  for(const m of ['blank','recall','quiz','pen'])safe(()=>{if(!ON.has(m))setMode(m)},'mode-'+m);
+  for(const m of ['blank','quiz','pen'])safe(()=>{if(!ON.has(m))setMode(m)},'mode-'+m);
   U.menu=false;U.side=true;safe(applyMenu,'menu');safe(()=>applyLayout(true),'layout');
   if(Store.mode!=='db')toast('기록이 이 브라우저에만 저장됩니다. 더보기 → 백업 내보내기를 자주 해 주세요.',5000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-IMGSYNC_T>600000)setTimeout(()=>syncImgs(),5000)});

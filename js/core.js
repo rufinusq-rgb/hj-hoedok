@@ -98,6 +98,11 @@ const Content = {
     return !!(await c.match(BASE + 'data/' + rk + '.json')) && !!(await c.match(BASE + 'pages/' + rk + '/p00.jpg'));
   },
   async missing(){ const out = []; for(const r of CFG.ROUNDS) if(!(await Content.has(r.key))) out.push(r); return out; },
+  // 기기에 든 교재 묶음의 판 번호(rNN.json의 ver, 예 '20261203-2'). 판 번호가 없던 묶음은 ''
+  async ver(rk){
+    try{ const c = await caches.open(CFG.CONTENT_CACHE); const r = await c.match(BASE + 'data/' + rk + '.json'); if(!r) return null;
+      const j = await r.json(); return String(j.ver || ''); }catch(e){ return ''; }
+  },
   // zip 안: data/rNN.json, data/rNN_words.json, pages/rNN/*.jpg, quiz/rNN/*.jpg (+ 선택: backup.json)
   async importZip(blob, onProg){
     const zip = await JSZip.loadAsync(blob);
@@ -200,7 +205,7 @@ const Drive = {
   async find(name){
     const p = await Drive.folder();
     const q = encodeURIComponent("name='" + name.replace(/'/g,"\\'") + "' and '" + p + "' in parents and trashed=false");
-    const j = await (await Drive.api('/drive/v3/files?q=' + q + '&fields=files(id,name,size,modifiedTime)&orderBy=modifiedTime desc')).json();
+    const j = await (await Drive.api('/drive/v3/files?q=' + q + '&fields=files(id,name,size,modifiedTime,appProperties)&orderBy=modifiedTime desc')).json();
     return (j.files && j.files[0]) || null;
   },
   // 폴더의 파일 목록. 기록 보관본이 쌓여 1000개를 넘어도 다 읽는다(다음 쪽 이어 읽기). nameStart를 주면 그 글자로 시작하는 것만.
@@ -210,7 +215,7 @@ const Drive = {
     if(nameStart) qs += " and name contains '" + nameStart.replace(/'/g, "\\'") + "'";
     const q = encodeURIComponent(qs); const out = []; let tok = '';
     for(let k = 0; k < 50; k++){
-      const j = await (await Drive.api('/drive/v3/files?q=' + q + '&fields=nextPageToken,files(id,name,size,modifiedTime)&orderBy=name&pageSize=1000' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''))).json();
+      const j = await (await Drive.api('/drive/v3/files?q=' + q + '&fields=nextPageToken,files(id,name,size,modifiedTime,appProperties)&orderBy=name&pageSize=1000' + (tok ? '&pageToken=' + encodeURIComponent(tok) : ''))).json();
       out.push(...(j.files || []));
       if(!j.nextPageToken) break; tok = j.nextPageToken;
     }
@@ -227,12 +232,14 @@ const Drive = {
     return (await r.json()).id;
   },
   // 큰 파일(교재 묶음 zip, 이미지)
-  async saveBlob(name, blob, mime){
+  // props: 드라이브 파일 appProperties (교재 묶음은 {ver: 묶음 판 번호})
+  async saveBlob(name, blob, mime, props){
     const old = await Drive.find(name);
     const p = await Drive.folder();
+    const meta = old ? {} : {name, parents:[p]}; if(props) meta.appProperties = props;
     const init = await Drive.api(old ? '/upload/drive/v3/files/' + old.id + '?uploadType=resumable' : '/upload/drive/v3/files?uploadType=resumable',
       {method: old ? 'PATCH' : 'POST', headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type': mime},
-       body: JSON.stringify(old ? {} : {name, parents:[p]})});
+       body: JSON.stringify(meta)});
     const loc = init.headers.get('Location');
     const r = await fetch(loc, {method:'PUT', headers:{'Content-Type':mime}, body:blob});
     if(!r.ok) throw new Error('올리기 실패 ' + r.status);
