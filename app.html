@@ -42,7 +42,7 @@
 #sideOpen{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:30;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;box-shadow:var(--shadow);opacity:.9}
 #penUndo{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:31;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;box-shadow:var(--shadow);opacity:.85;touch-action:manipulation}
 #penUndo:active{background:var(--well)}
-#cmBtn,#tabSc{display:none!important}
+#cmBtn,#tabSc,#quizBtn,#qsBtn{display:none!important} /* 쪽지시험·쪽지 범위: 인사 앱용, 행쟁은 복습시험을 넣지 않기로 함(12-03) */
 
 /* 두문자 탭 */
 .dml{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--panel);color:var(--ink);font:inherit}
