@@ -165,6 +165,7 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .art{display:flex;align-items:baseline;gap:6px;padding:3px 6px;border-radius:6px;flex-wrap:wrap}
 .art:hover{background:var(--well)}
 .art b{min-width:58px;font-variant-numeric:tabular-nums;font-size:13px;cursor:pointer}
+.art .an{font-size:12px;color:var(--ink-2);cursor:pointer}.art.imp b,.art.imp .an{color:var(--st-ink);font-weight:700}
 .art .dt{font-size:11px;color:var(--ink-3);flex-basis:100%;padding-left:64px;margin-top:-2px}
 .pchip{border:1px solid var(--st-line);background:var(--panel);color:var(--st-ink);border-radius:99px;padding:0 7px;font-size:11px;font-variant-numeric:tabular-nums;line-height:18px}
 .pchip:hover{background:var(--st-soft)}
@@ -666,9 +667,12 @@ function hiddenByRecall(b){if(!has('recall'))return false;return heads().some(h=
 function qLabel(q){return q==='me'?'내 빈칸':'쪽지 '+q+'번'}
 let MMOPEN=null;
 const LAWORD=['행정소송법','행정심판법','행정소송규칙','행정절차법','행정기본법','행정대집행법','행정조사기본법','행정규제기본법','공공기관의 정보공개에 관한 법률','개인정보 보호법','정부조직법','민사소송법','민사소송규칙','민사집행법','대한민국헌법','민법','노동조합 및 노동관계조정법','근로기준법'];
-const CODE_DEFAULT=[];
+const CODE_DEFAULT=["대한민국헌법", "민법", "근로기준법", "파견근로자 보호 등에 관한 법률", "기간제 및 단시간근로자 보호 등에 관한 법률", "산업안전보건법", "산업재해보상보험법", "고용보험법", "노동조합 및 노동관계조정법", "근로자참여 및 협력증진에 관한 법률", "노동위원회법", "공무원의 노동조합 설립 및 운영 등에 관한 법률", "교원의 노동조합 설립 및 운영 등에 관한 법률", "민사소송법", "민사소송규칙", "민사집행법", "민사집행규칙", "소송촉진 등에 관한 특례법", "소액사건심판법", "상고심절차에 관한 특례법", "정부조직법", "행정기본법", "행정규제기본법", "행정심판법", "행정소송법", "행정소송규칙", "행정대집행법", "행정절차법", "공공기관의 정보공개에 관한 법률", "교원의 지위 향상 및 교육활동 보호를 위한 특별법", "행정조사기본법", "개인정보 보호법"]; /* 2차 시험 법전 수록 법령(시행령 포함) */
+/* 조문 제목과 중요 표시: 윤성봉 12회(26/11/6) 조문암기 자료. 1=굵은 글자(중요) */
+const ARTS={"행정소송법":{"1":["목적",0],"2":["정의",1],"3":["행정소송의 종류",1],"4":["항고소송",1],"5":["국외에서의 기간",0],"6":["명령ㆍ규칙의 위헌판결등 공고",0],"7":["사건의 이송",0],"8":["법적용예",1],"9":["재판관할",1],"10":["관련청구소송의 이송 및 병합",1],"11":["선결문제",1],"12":["원고적격",1],"13":["피고적격",1],"14":["피고경정",1],"15":["공동소송",0],"16":["제3자의 소송참가",1],"17":["행정청의 소송참가",0],"18":["행정심판과의 관계",1],"19":["취소소송의 대상",1],"20":["제소기간",1],"21":["소의 변경",1],"22":["처분변경으로 인한 소의 변경",1],"23":["집행정지",1],"24":["집행정지의 취소",0],"25":["행정심판기록의 제출명령",0],"26":["직권심리",1],"27":["재량처분의 취소",0],"28":["사정판결",1],"29":["취소판결등의 효력",1],"30":["취소판결등의 기속력",1],"31":["제3자에 의한 재심청구",1],"32":["소송비용의 부담",0],"33":["소송비용에 관한 재판의 효력",0],"34":["거부처분취소판결의 간접강제",1],"35":["무효등 확인소송의 원고적격",1],"36":["부작위위법확인소송의 원고적격",1],"37":["소의 변경",1],"38":["준용규정",1],"39":["피고적격",1],"40":["재판관할",1],"41":["제소기간",0],"42":["소의 변경",0],"43":["가집행선고의 제한",0],"44":["준용규정",1],"45":["소의 제기",0],"46":["준용규정",0]},"행정심판법":{"1":["목적",0],"2":["정의",1],"3":["행정심판의 대상",1],"4":["특별행정심판 등",0],"5":["행정심판의 종류",1],"6":["행정심판위원회의 설치",1],"7":["행정심판위원회의 구성",0],"8":["중앙행정심판위원회의 구성",0],"9":["위원의 임기 및 신분보장 등",0],"10":["위원의 제척ㆍ기피ㆍ회피",0],"11":["벌칙 적용 시의 공무원 의제",0],"12":["위원회의 권한 승계",0],"13":["청구인 적격",1],"14":["법인이 아닌 사단 또는 재단의 청구인 능력",0],"15":["선정대표자",0],"16":["청구인의 지위 승계",0],"17":["피청구인의 적격 및 경정",1],"18":["대리인의 선임",0],"18의2":["국선대리인",0],"19":["대표자 등의 자격",0],"20":["심판참가",0],"21":["심판참가의 요구",0],"22":["참가인의 지위",0],"23":["심판청구서의 제출",1],"24":["피청구인의 심판청구서 등의 접수ㆍ처리",1],"25":["피청구인의 직권취소등",1],"26":["위원회의 심판청구서 등의 접수ㆍ처리",0],"27":["심판청구의 기간",1],"28":["심판청구의 방식",1],"29":["청구의 변경",0],"30":["집행정지",1],"31":["임시처분",1],"32":["보정",0],"33":["주장의 보충",0],"34":["증거서류 등의 제출",0],"35":["자료의 제출 요구 등",0],"36":["증거조사",0],"37":["절차의 병합 또는 분리",0],"38":["심리기일의 지정과 변경",0],"39":["직권심리",0],"40":["심리의 방식",0],"41":["발언 내용 등의 비공개",0],"42":["심판청구 등의 취하",0],"43":["재결의 구분",1],"43의2":["조정",0],"44":["사정재결",1],"45":["재결 기간",0],"46":["재결의 방식",0],"47":["재결의 범위",1],"48":["재결의 송달과 효력 발생",1],"49":["재결의 기속력 등",1],"50":["위원회의 직접 처분",1],"50의2":["위원회의 간접강제",1],"51":["행정심판 재청구의 금지",1],"52":["전자정보처리조직을 통한 심판청구 등",0],"53":["전자서명등",0],"54":["전자정보처리조직을 이용한 송달 등",0],"55":["증거서류 등의 반환",0],"56":["주소 등 송달장소 변경의 신고의무",0],"57":["서류의 송달",0],"58":["행정심판의 고지",1],"59":["불합리한 법령 등의 개선",0],"60":["조사ㆍ지도 등",0],"61":["권한의 위임",0]}};
+function artInfo(law,art,sub){const m=ARTS[law];return m?m[String(art)+(sub||'')]||null:null}
 function codeLaws(){return CODE_DEFAULT}
-function inCode(t){return codeLaws().includes(t.law)}
+function inCode(t){const l=String(t.law||'').replace(/ 시행령$/,'');return codeLaws().includes(l)}
 function statLabel(t){return (t.law||'법령 미상')+' 제'+t.art+'조'+(t.sub||'')+(t.detail?' '+t.detail:'')}
 let SIDE='toc';
 function setSide(v){SIDE=v;$('#tabToc').setAttribute('aria-pressed',String(v==='toc'));$('#tabSc').setAttribute('aria-pressed',String(v==='sc'));$('#side').classList.toggle('sc',v==='sc'||v==='dm');$('#tabDm').setAttribute('aria-pressed',String(v==='dm'));$('#tabSt').setAttribute('aria-pressed',String(v==='st'));$('#q').value='';renderTree()}
@@ -682,13 +686,15 @@ function renderStats(){
   for(const x of ss){const law=x.law||'법령 미상';if(!g.has(law))g.set(law,new Map());const m=g.get(law);const key=x.art*100+(x.sub?+x.sub.replace('의','')||0:0);
     if(!m.has(key))m.set(key,{law,art:x.art,sub:x.sub||'',refs:[]});m.get(key).refs.push(x)}
   const laws=[...g.keys()].sort((a,b)=>{const ia=LAWORD.indexOf(a),ib=LAWORD.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||a.localeCompare(b,'ko')});
-  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. 진도가 늘면 회차별 조문이 여기에 합쳐집니다.'));
+  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:0 6px 4px'},'쪽 번호를 누르면 그 자리로 갑니다. ★ = 조문암기 자료(12회)의 굵은 글자(중요 조문). 진도가 늘면 회차별 조문이 여기에 합쳐집니다.'));
   for(const law of laws){const m=g.get(law);t.append(el('div',{class:'law'},law,el('span',{},m.size+'개 조')));
     for(const [,a] of [...m.entries()].sort((x,y)=>x[0]-y[0])){
       const pages=[...new Map(a.refs.map(r=>[r.p,r])).values()].sort((x,y)=>x.p-y.p);
       const dts=[...new Set(a.refs.map(r=>r.detail).filter(Boolean))];
       const go=r=>jumpTo(r.p,r.r[0][1],true,pad(r.r[0],.006,.004));
-      t.append(el('div',{class:'art','data-art':law+'|'+a.art+a.sub},el('b',{onclick:()=>go(pages[0])},'제'+a.art+'조'+a.sub),
+      const ai=artInfo(law,a.art,a.sub);
+      t.append(el('div',{class:'art'+(ai&&ai[1]?' imp':''),'data-art':law+'|'+a.art+a.sub},el('b',{onclick:()=>go(pages[0])},(ai&&ai[1]?'★ ':'')+'제'+a.art+'조'+a.sub),
+        ai?el('span',{class:'an',onclick:()=>go(pages[0])},ai[0]):null,
         ...pages.map(r=>el('button',{class:'pchip',onclick:()=>go(r)},pageLabel(r.p))),
         dts.length?el('span',{class:'dt'},dts.join(' · ')):null));
     }}
