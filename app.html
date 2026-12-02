@@ -165,6 +165,15 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .csq .lab{font-size:12px;font-weight:700;color:var(--cs-ink)}
 .law{margin:8px 4px 4px;font-size:12px;font-weight:700;color:var(--st-ink);display:flex;align-items:center;gap:6px}
 .law span{font-weight:400;color:var(--ink-3)}
+.tntag{position:absolute;z-index:5;transform:translateY(-10%);font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px;background:#ffe7c7;color:#8a4b00;border:1px solid #f0b46a;cursor:pointer;white-space:nowrap}
+.tntag.fix{background:#ffd9d2;color:#9c2a12;border-color:#ee9a86}.tntag.imp{background:#fff0a8;color:#7a5b00;border-color:#e6c84a}.tntag.skip{background:#ececec;color:#666;border-color:#cfcfcf;font-weight:400}
+.tnbub{position:absolute;z-index:6;max-width:60%;font-size:12px;line-height:1.45;padding:6px 8px;border-radius:8px;background:#fff8ec;color:#3b2a10;border:1px solid #f0b46a;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+.tnbub.fix{background:#fff1ee;border-color:#ee9a86}.tnbub.skip{background:#f6f6f6;border-color:#cfcfcf;color:#444}
+.rmc{margin:6px 4px;padding:6px;border:1px solid var(--line);border-radius:8px;display:grid;gap:4px}
+.rmq{display:flex;gap:6px;align-items:flex-start;font-size:13px;font-weight:600;color:var(--ink);line-height:1.4}
+.rmn{flex:none;width:18px;height:18px;border-radius:9px;background:var(--well);color:var(--ink-2);font-size:11px;display:grid;place-items:center}
+.rma{font-size:12.5px;line-height:1.45;padding:4px 8px;border-radius:6px;cursor:pointer;background:repeating-linear-gradient(135deg,var(--well) 0 6px,transparent 6px 12px);color:var(--ink-3);border:1px dashed var(--line)}
+.rma.op{background:var(--well);color:var(--ink);border-style:solid}
 .sttools{display:grid;gap:6px;padding:2px 4px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .strow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .stseg button{font-size:12px;padding:3px 9px}
@@ -416,6 +425,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
         <button data-mode="review">검수·편집</button>
       </div>
       <button class="tb" id="bandBtn" aria-pressed="true">목차 색</button>
+      <button class="tb" id="tnBtn" aria-pressed="true" title="리마인드에서 강사가 보충·정정·강조한 말을 교재 그 자리에 작은 표로">강사 메모</button>
       <button class="tb" id="fastBtn" aria-pressed="false" title="빠른 회독: 판례 상자·기출 문제 상자를 덮어 본문만 읽기 (복습방법 노트)">빠른 회독</button>
       <button class="tb" id="kwBtn" aria-pressed="true" title="읽기 화면에서 쪽지시험 키워드에 연분홍 형광펜">키워드</button>
       <button class="tb" id="qsBtn" aria-pressed="true" title="쪽지시험 답이 있는 범위를 왼쪽 여백에 보라 세로선으로 표시">쪽지 범위</button>
@@ -456,7 +466,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
     <aside id="side">
       <div class="head"><div style="display:flex;gap:6px;align-items:center"><input id="q" style="flex:1;min-width:0" type="search" placeholder="교재 검색 (예: 처분성)" autocomplete="off"><button class="tb" id="sideClose" title="왼쪽 목차 접기" aria-label="왼쪽 목차 접기">◀</button></div>
         <div id="legend" aria-label="표시 안내"><span><i class="lv1"></i>1. 2.</span><span><i class="lv2"></i>(1) (2)</span><span><i class="lv3"></i>1) 2)</span><span><i class="lv4"></i>① ②</span><span><i style="background:var(--kw)"></i>쪽지 키워드</span><span><i style="background:#7b4fd6;width:3px"></i>쪽지 답 범위</span><span><i style="box-shadow:inset 0 -2px 0 #364fc7"></i>공헌</span><span><i style="box-shadow:inset 0 -2px 0 #0b7285"></i>비판·한계</span></div></div>
-      <div id="tabs" role="tablist"><button id="tabToc" aria-pressed="true">목차</button><button id="tabDm" aria-pressed="false">두문자</button><button id="tabSt" aria-pressed="false">조문</button><button id="tabSc" aria-pressed="false">학자</button></div>
+      <div id="tabs" role="tablist"><button id="tabToc" aria-pressed="true">목차</button><button id="tabDm" aria-pressed="false">두문자</button><button id="tabSt" aria-pressed="false">조문</button><button id="tabRm" aria-pressed="false" title="강사 리마인드 순서대로 떠올리기">리마인드</button><button id="tabSc" aria-pressed="false">학자</button></div>
       <div id="cur"></div>
       <div id="tree"></div>
     </aside>
@@ -622,7 +632,7 @@ function prioRanges(){const hs=heads();const k=hs.length+':'+hs.filter(h=>h.pr).
 function hasPrio(){return prioRanges().length>0}
 function inPrio(p,y){return prioRanges().some(r=>(p>r.p0||(p===r.p0&&y>=r.y0))&&(p<r.p1||(p===r.p1&&y<r.y1)))}
 function prioOf(h){if(h.pr)return h.pr;return null}
-let SKIPOPEN=new Set();
+let SKIPOPEN=new Set(),TNOPEN=new Set();
 function renderPage(i){
   const P=PG[i];if(!P)return;const ov=P.ov;
   [...ov.children].forEach(c=>{if(c.tagName!=='CANVAS')c.remove()});
@@ -639,7 +649,12 @@ function renderPage(i){
     if(has('recall')&&recallable(h)&&recallShown.has(h.id))ov.append(boxEl(hb,'',{style:`left:${pct(hb[0])};top:${pct(hb[1])};width:${pct(hb[2])};height:${pct(hb[3])};cursor:pointer;z-index:2`,title:'다시 가리기',onclick:ev=>{ev.stopPropagation();recallShown.delete(h.id);for(const b of blanksInHead(h))opened.delete(b.id);renderPage(i);renderTree();updateSub()}}));
   }
   // 우선 범위 표시: 제목 왼쪽 여백에 작은 표
-  if(!R)for(const h of heads()){if(h.p!==i||!h.pr||!h.w)continue;ov.append(el('span',{class:'prtag '+h.pr,style:`left:${pct(Math.max(.07,h.x-.006))};top:${pct(h.y+h.h/2)}`},PRN[h.pr]||''))}
+  if(!R)for(const h of heads()){if(h.p!==i||!h.pr||!h.w)continue;if(U.tn!==false&&(D.tnotes||[]).some(n=>n.p===i&&Math.abs(n.y-h.y)<.02))continue; /* 같은 줄에 강사 메모가 있으면 그 표가 대신함 */ov.append(el('span',{class:'prtag '+h.pr,style:`left:${pct(Math.max(.07,h.x-.006))};top:${pct(h.y+h.h/2)}`},PRN[h.pr]||''))}
+  // 강사 메모(리마인드 보충·정정·강조): 왼쪽 여백 작은 표, 누르면 말풍선
+  if(!R&&U.tn!==false){const used={};for(const n of (D.tnotes||[])){if(n.p!==i)continue;const key=Math.round(n.y*60);const off=used[key]||0;used[key]=off+1;
+    const L={add:'보충',fix:'정정',imp:'중요',skip:'생략'}[n.k]||'강사';const lx=Math.max(.005,(D.pages[i].tl||.12)-.085-off*.06);
+    ov.append(el('span',{class:'tntag '+(n.k||''),style:`left:${pct(lx)};top:${pct(n.y)}`,title:n.t,onclick:ev=>{ev.stopPropagation();TNOPEN.has(n.id)?TNOPEN.delete(n.id):TNOPEN.add(n.id);renderPage(i)}},'강사·'+L));
+    if(TNOPEN.has(n.id))ov.append(el('div',{class:'tnbub '+(n.k||''),style:`left:${pct(Math.max(.03,(D.pages[i].tl||.12)-.03))};top:${pct(n.y+.022)}`,onclick:ev=>{ev.stopPropagation();TNOPEN.delete(n.id);renderPage(i)}},n.t))}}
   // 빠른 회독: 판례·기출 상자 덮기 (누르면 그 상자만 열림)
   if(!R&&U.fast)for(const sk of (D.skips||[])){if(sk.p!==i)continue;const x=sk.x||.13,w=sk.w||Math.max(.2,1-2*x+.02);const r=[x,sk.y,w,sk.h];
     if(SKIPOPEN.has(sk.id)){ov.append(el('div',{class:'skipshow',style:`left:${pct(r[0])};top:${pct(r[1])};width:${pct(r[2])};height:${pct(r[3])}`},el('span',{onclick:ev=>{ev.stopPropagation();SKIPOPEN.delete(sk.id);renderPage(i)}},'다시 덮기')));continue}
@@ -731,7 +746,7 @@ function codeLaws(){return CODE_DEFAULT}
 function inCode(t){const l=String(t.law||'').replace(/ 시행령$/,'');return codeLaws().includes(l)}
 function statLabel(t){return (t.law||'법령 미상')+' 제'+t.art+'조'+(t.sub||'')+(t.detail?' '+t.detail:'')}
 let SIDE='toc';
-function setSide(v){SIDE=v;$('#tabToc').setAttribute('aria-pressed',String(v==='toc'));$('#tabSc').setAttribute('aria-pressed',String(v==='sc'));$('#side').classList.toggle('sc',v==='sc'||v==='dm');$('#tabDm').setAttribute('aria-pressed',String(v==='dm'));$('#tabSt').setAttribute('aria-pressed',String(v==='st'));$('#q').value='';renderTree()}
+function setSide(v){SIDE=v;$('#tabRm').setAttribute('aria-pressed',String(v==='rm'));$('#tabToc').setAttribute('aria-pressed',String(v==='toc'));$('#tabSc').setAttribute('aria-pressed',String(v==='sc'));$('#side').classList.toggle('sc',v==='sc'||v==='dm'||v==='rm');$('#tabDm').setAttribute('aria-pressed',String(v==='dm'));$('#tabSt').setAttribute('aria-pressed',String(v==='st'));$('#q').value='';renderTree()}
 function showStat(t){if(!U.side&&window.innerWidth>820){U.side=true;applyLayout(true);saveU()}if(window.innerWidth<=820)$('#side').classList.add('open');setSide('st');
   setTimeout(()=>{const e=document.querySelector('[data-art="'+CSS.escape((t.law||'')+'|'+t.art+(t.sub||''))+'"]');if(e){e.scrollIntoView({block:'center'});e.style.background='var(--st-soft)';setTimeout(()=>e.style.background='',1600)}},60)}
 let STOPEN=new Set();
@@ -785,6 +800,18 @@ function renderStats(){
   if(!any)t.append(el('div',{class:'empty'},imp?'★ 중요 조문 중 교재에 나온 것이 아직 없습니다.':'이 회차에서 찾은 조문이 없습니다.'));
   t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:10px 6px'},'숫자는 교재 쪽입니다. 「3 ▾」처럼 화살표가 붙은 줄은 인용된 쪽이 여러 개라서, 누르면 단원별로 펼쳐지고, 쪽 번호를 누르면 그 자리로 갑니다. 한 곳뿐인 조문은 줄을 누르면 바로 갑니다. ★ = 12회 조문암기 자료의 굵은 글자. 「법 전체 목차」에서 흐린 줄은 아직 넣은 교재에 인용이 없는 조문입니다.'));
 }
+/* 리마인드 탭: 강사 리마인드(다음 회차 수업 첫머리)를 순서대로 떠올리기. 질문만 보이고 답 줄은 가려짐(누르면 열림). 화면 상태만, 기록 없음 */
+let RMOPEN=new Set();
+function renderRemind(){const t=$('#tree');t.textContent='';const RS=D.reminds||[];
+  t.append(el('div',{style:'font-size:12px;color:var(--ink-3);padding:2px 6px 8px;line-height:1.5'},'강사가 수업 첫머리에 리뷰한 순서입니다. 질문을 보고 속으로 떠올린 뒤 가려진 줄을 눌러 확인하세요. 쪽 번호를 누르면 교재 그 자리로 갑니다.'));
+  if(!RS.length){t.append(el('div',{class:'empty'},'아직 리마인드가 들어간 회차가 없습니다.'));return}
+  for(const R of RS){const keys=[];R.steps.forEach((st,si)=>st.a.forEach((_,k)=>keys.push(R.key+':'+si+':'+k)));const allOpen=keys.every(k=>RMOPEN.has(k));
+    t.append(el('div',{class:'stlaw',style:'cursor:default'},R.title,el('span',{},el('button',{class:'chip',onclick:()=>{keys.forEach(k=>allOpen?RMOPEN.delete(k):RMOPEN.add(k));renderTree()}},allOpen?'모두 가리기':'모두 열기'))));
+    R.steps.forEach((st,si)=>{const box=el('div',{class:'rmc'});
+      box.append(el('div',{class:'rmq'},el('span',{class:'rmn'},String(si+1)),el('span',{style:'flex:1'},st.q),el('button',{class:'stpg',onclick:()=>jumpTo(st.p,Math.max(0,st.y-.03))},pageLabel(st.p).replace(/쪽$/,''))));
+      st.a.forEach((a,k)=>{const id=R.key+':'+si+':'+k;const op=RMOPEN.has(id);
+        box.append(el('div',{class:'rma'+(op?' op':''),onclick:()=>{op?RMOPEN.delete(id):RMOPEN.add(id);renderTree()}},op?a:'떠올린 뒤 눌러서 확인'))});
+      t.append(box)})}}
 /* 조문 퀴즈: 조문암기 자료(ARTS)로 번호 ↔ 제목. 기록 U.jres['법|조'] = {ok,ng,last,t} */
 const JQ={law:'all',imp:true,dir:'n2t',ord:'rand'};
 function artList(){const out=[];for(const law of ['행정소송법','행정심판법']){if(JQ.law!=='all'&&JQ.law!==law)continue;const m=ARTS[law]||{};
@@ -1029,6 +1056,7 @@ let collapsed=new Set();
 function renderTree(){
   if($('#q').value.trim())return;
   if(SIDE==='st'){renderStats();return}
+  if(SIDE==='rm'){renderRemind();return}
   if(SIDE==='sc'){renderScholars();return}
   if(SIDE==='dm'){renderDmTab();return}
   const t=$('#tree');t.textContent='';
@@ -1729,11 +1757,12 @@ function updateSub(){
 }
 function updateStatus(){const s=$('#status');if(U.confirmed){s.textContent='확정 '+md(U.confirmed);s.classList.add('done')}else{s.textContent='검수 전';s.classList.remove('done')}}
 $('#bandBtn').addEventListener('click',e=>{U.band=!U.band;e.currentTarget.setAttribute('aria-pressed',String(U.band));saveU();renderAll()});
+$('#tnBtn').addEventListener('click',e=>{U.tn=U.tn===false;e.currentTarget.setAttribute('aria-pressed',String(U.tn!==false));TNOPEN.clear();saveU();renderAll()});
 $('#fastBtn').addEventListener('click',e=>{U.fast=!U.fast;SKIPOPEN.clear();e.currentTarget.setAttribute('aria-pressed',String(!!U.fast));saveU();renderAll();if(U.fast)toast((D.skips||[]).length?'판례·기출 상자 '+D.skips.length+'곳을 덮었습니다. 누르면 그 상자만 보입니다':'이 교재에는 덮을 상자 표시가 없습니다',3000)});
 $('#pmBtn').addEventListener('click',e=>{U.pm=!(U.pm!==false);e.currentTarget.setAttribute('aria-pressed',String(U.pm));saveU();renderAll()});
 $('#cmBtn').addEventListener('click',e=>{U.cm=!(U.cm!==false);e.currentTarget.setAttribute('aria-pressed',String(U.cm));saveU();renderAll()});
 $('#stBtn').addEventListener('click',e=>{U.st=!(U.st!==false);e.currentTarget.setAttribute('aria-pressed',String(U.st));saveU();renderAll()});
-$('#tabToc').addEventListener('click',()=>setSide('toc'));$('#tabDm').addEventListener('click',()=>setSide('dm'));$('#tabSc').addEventListener('click',()=>setSide('sc'));$('#tabSt').addEventListener('click',()=>setSide('st'));
+$('#tabToc').addEventListener('click',()=>setSide('toc'));$('#tabDm').addEventListener('click',()=>setSide('dm'));$('#tabSc').addEventListener('click',()=>setSide('sc'));$('#tabSt').addEventListener('click',()=>setSide('st'));$('#tabRm').addEventListener('click',()=>setSide('rm'));
 $('#kwBtn').addEventListener('click',e=>{U.kw=!U.kw;e.currentTarget.setAttribute('aria-pressed',String(U.kw));saveU();renderAll()});
 $('#wrongBtn').addEventListener('click',openWrong);$('#quizBtn').addEventListener('click',()=>openQuiz());
 $('#qsBtn').addEventListener('click',e=>{U.qs=!(U.qs!==false);e.currentTarget.setAttribute('aria-pressed',String(U.qs));saveU();renderAll()});$('#finalBtn').addEventListener('click',openFinal);
@@ -1901,13 +1930,14 @@ async function loadRounds(){
   got.sort((a,b)=>a.r===LEG?-1:b.r===LEG?1:a.first-b.first);
   const parts=got.map(g=>g.j),RK=got.map(g=>g.r);
   if(!parts.length)throw new Error('교재가 기기에 없습니다');
-  const M={pages:[],heads:[],blanks:[],links:[],dumunja:[],stats:[],caseMarks:[],proseMarks:[],skips:[],search:[],maps:{},rounds:[]};
+  const M={pages:[],heads:[],blanks:[],links:[],dumunja:[],stats:[],caseMarks:[],proseMarks:[],skips:[],tnotes:[],reminds:[],search:[],maps:{},rounds:[]};
   let off=0;
   parts.forEach((R,ri)=>{const rk=RK[ri];const pre=rk===LEG?'':rk+':';const P=x=>x==null||!pre?x:pre+x;
     const part=String(R.range||'').split(' (')[0]||R.title;const Q=q=>(typeof q==='number'&&rk!==LEG)?parseInt(rk.slice(1),10)*1000+q:q; /* 2편부터는 문항 번호가 1편과 겹치지 않게 */
     const QR=(q,qr)=>typeof q!=='number'?q:qr===LEG?q:parseInt(qr.slice(1),10)*1000+q; /* 다른 편 묶음의 쪽지 문항에 거는 빈칸·답 범위(qr:'r03' 등) */
     R.pages.forEach(pg=>M.pages.push({...pg,i:pg.i+off,src:'pages/'+rk+'/p'+String(pg.i).padStart(2,'0')+'.jpg',round:rk}));
-    for(const k of ['heads','blanks','links','dumunja','stats','caseMarks','proseMarks','skips'])for(const x of (R[k]||[])){
+    if(R.remind&&R.remind.steps)M.reminds.push({key:rk,title:R.remind.title||R.title,steps:R.remind.steps.map(st=>({...st,p:st.p+off}))});
+    for(const k of ['heads','blanks','links','dumunja','stats','caseMarks','proseMarks','skips','tnotes'])for(const x of (R[k]||[])){
       const y={...x,id:P(x.id),p:x.p+off};
       if(k==='links'&&y.h)y.h=P(y.h);if(k==='dumunja'&&y.cue)y.cue=P(y.cue);if(typeof y.tp==='number')y.tp+=off;
       if(Array.isArray(y.t))y.t=y.t.map(t=>({...t,p:t.p+off}));if(Array.isArray(y.ans))y.ans=y.ans.map(a=>({...a,p:a.p+off}));
@@ -1951,7 +1981,7 @@ function migrateOrder(loaded){
 /* ---------- boot ---------- */
 function normU(u){const b={ov:{blanks:{},heads:{},links:{},dumunja:{},stats:{},proseMarks:{},caseMarks:{}},add:{blanks:[],heads:[],links:[],dumunja:[],stats:[],proseMarks:[],caseMarks:[]},res:{},dres:{},qres:{},reads:{},confirmed:null,pageImg:{},band:true,kw:true,st:true,cres:{},cstar:{},zoom:1,spread:true,fit:false,side:true};
   u=u||{};for(const k of Object.keys(u))if(u[k]!==undefined)b[k]=u[k];for(const k of['ov','add'])for(const kk of['blanks','heads','links','dumunja','stats','proseMarks','caseMarks'])b[k][kk]=b[k][kk]||(k==='ov'?{}:[]);return b}
-function applyU(){applyMenu();applyEye();$('#bandBtn').setAttribute('aria-pressed',String(U.band));$('#fastBtn').setAttribute('aria-pressed',String(!!U.fast));$('#kwBtn').setAttribute('aria-pressed',String(U.kw!==false));$('#stBtn').setAttribute('aria-pressed',String(U.st!==false));$('#cmBtn').setAttribute('aria-pressed',String(U.cm!==false));$('#pmBtn').setAttribute('aria-pressed',String(U.pm!==false));$('#qsBtn').setAttribute('aria-pressed',String(U.qs!==false));updateStatus();applyLayout(true);PG.forEach((p,i)=>{p.img.src=pageSrc(i);if(p.canvas)drawStrokes(i)});renderAll();renderTree();renderCur();updateSub()}
+function applyU(){applyMenu();applyEye();$('#bandBtn').setAttribute('aria-pressed',String(U.band));$('#fastBtn').setAttribute('aria-pressed',String(!!U.fast));$('#tnBtn').setAttribute('aria-pressed',String(U.tn!==false));$('#kwBtn').setAttribute('aria-pressed',String(U.kw!==false));$('#stBtn').setAttribute('aria-pressed',String(U.st!==false));$('#cmBtn').setAttribute('aria-pressed',String(U.cm!==false));$('#pmBtn').setAttribute('aria-pressed',String(U.pm!==false));$('#qsBtn').setAttribute('aria-pressed',String(U.qs!==false));updateStatus();applyLayout(true);PG.forEach((p,i)=>{p.img.src=pageSrc(i);if(p.canvas)drawStrokes(i)});renderAll();renderTree();renderCur();updateSub()}
 (async function boot(){
   try{D=await loadRounds()}catch(e){if(window.HJ){location.replace('index.html#stay');return}throw e}
   try{markExq()}catch(e){console.warn('markExq',e)}
