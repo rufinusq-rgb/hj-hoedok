@@ -41,6 +41,12 @@ button:disabled{opacity:.45;cursor:default}
     <button id="drBtn" hidden>드라이브 연결하기</button>
   </div>
 
+  <div class="card" id="cInst" hidden>
+    <h2>앱으로 설치 <span class="st" id="inSt">확인 중</span></h2>
+    <p class="note" id="inNote"></p>
+    <button id="inBtn" class="primary" hidden>앱으로 설치하기</button>
+  </div>
+
   <div class="card" id="cContent">
     <h2>교재 <span class="st" id="ctSt">확인 중</span></h2>
     <div id="ctRows"></div>
@@ -70,6 +76,22 @@ let pendingBackup = null, busy = false;
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => log('오프라인 준비 실패: ' + e.message));
 if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+/* 앱으로 설치: 크롬이 설치 가능하다고 판단하면 beforeinstallprompt가 온다 → 그 창을 직접 띄운다.
+   이미 앱으로 열었으면(standalone) 칸을 숨긴다. 크롬 메뉴의 「설치」가 「설치할 수 없습니다」로 끝날 때 이 버튼으로 다시 시도. */
+let instEv = null;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+function instShow(){
+  const c = $('#cInst'); if(standalone()){ c.hidden = true; return; } c.hidden = false;
+  const ctl = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if(instEv){ setSt('#inSt', '설치 가능', 'ok'); $('#inNote').textContent = '아래 버튼을 누르면 크롬 설치 창이 뜹니다.'; $('#inBtn').hidden = false; }
+  else { setSt('#inSt', ctl ? '크롬 확인 중' : '준비 중', 'warn'); $('#inBtn').hidden = true;
+    $('#inNote').textContent = (ctl ? '오프라인 준비는 끝났습니다. ' : '오프라인 준비가 아직입니다. ') + '몇 초 기다린 뒤 새로고침해 보세요. 버튼이 안 뜨면 크롬 메뉴(⋮)의 「앱 설치」를 쓰거나, 바로가기로 써도 기능은 같습니다.'; }
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instEv = e; instShow(); });
+window.addEventListener('appinstalled', () => { instEv = null; setSt('#inSt', '설치됨', 'ok'); $('#inNote').textContent = '홈 화면의 「행쟁 회독」 아이콘으로 여세요.'; $('#inBtn').hidden = true; });
+$('#inBtn').addEventListener('click', async () => { if(!instEv) return; instEv.prompt(); try{ const r = await instEv.userChoice; log('앱 설치: ' + (r.outcome === 'accepted' ? '설치를 시작했습니다' : '취소함')); }catch(e){} instEv = null; instShow(); });
+if(navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', instShow);
+instShow(); setTimeout(instShow, 4000);
 
 function setSt(id, txt, cls){ const e = $(id); e.textContent = txt; e.className = 'st' + (cls ? ' ' + cls : ''); }
 function prog(a, b){ const p = $('#prog'); p.hidden = !b || a >= b; p.firstElementChild.style.width = (b ? Math.round(a / b * 100) : 0) + '%'; }
