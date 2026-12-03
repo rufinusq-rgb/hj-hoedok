@@ -649,10 +649,10 @@ function renderPage(i){
     if(has('recall')&&recallable(h)&&recallShown.has(h.id))ov.append(boxEl(hb,'',{style:`left:${pct(hb[0])};top:${pct(hb[1])};width:${pct(hb[2])};height:${pct(hb[3])};cursor:pointer;z-index:2`,title:'다시 가리기',onclick:ev=>{ev.stopPropagation();recallShown.delete(h.id);for(const b of blanksInHead(h))opened.delete(b.id);renderPage(i);renderTree();updateSub()}}));
   }
   // 우선 범위 표시: 제목 왼쪽 여백에 작은 표
-  if(!R)for(const h of heads()){if(h.p!==i||!h.pr||!h.w)continue;if(U.tn!==false&&(D.tnotes||[]).some(n=>n.p===i&&Math.abs(n.y-h.y)<.02))continue; /* 같은 줄에 강사 메모가 있으면 그 표가 대신함 */ov.append(el('span',{class:'prtag '+h.pr,style:`left:${pct(Math.max(.07,h.x-.006))};top:${pct(h.y+h.h/2)}`},PRN[h.pr]||''))}
+  if(!R)for(const h of heads()){if(h.p!==i||!h.pr||!h.w)continue;ov.append(el('span',{class:'prtag '+h.pr,style:`left:${pct(Math.max(.07,h.x-.006))};top:${pct(h.y+h.h/2)}`},PRN[h.pr]||''))}
   // 강사 메모(리마인드 보충·정정·강조): 왼쪽 여백 작은 표, 누르면 말풍선
   if(!R&&U.tn!==false){const used={};for(const n of (D.tnotes||[])){if(n.p!==i)continue;const key=Math.round(n.y*60);const off=used[key]||0;used[key]=off+1;
-    const L={add:'보충',fix:'정정',imp:'중요',skip:'생략'}[n.k]||'강사';const lx=Math.max(.005,(D.pages[i].tl||.12)-.085-off*.06);
+    const L={add:'보충',fix:'정정',imp:'중요',skip:'생략'}[n.k]||'강사';const prH=heads().some(h=>h.p===i&&h.pr&&h.w&&Math.abs(h.y-n.y)<.02);const lx=Math.max(.005,(D.pages[i].tl||.12)-.085-off*.06-(prH?.04:0)); /* 같은 줄 우선 표 왼쪽으로 */
     ov.append(el('span',{class:'tntag '+(n.k||''),style:`left:${pct(lx)};top:${pct(n.y)}`,title:n.t,onclick:ev=>{ev.stopPropagation();TNOPEN.has(n.id)?TNOPEN.delete(n.id):TNOPEN.add(n.id);renderPage(i)}},'강사·'+L));
     if(TNOPEN.has(n.id))ov.append(el('div',{class:'tnbub '+(n.k||''),style:`left:${pct(Math.max(.03,(D.pages[i].tl||.12)-.03))};top:${pct(n.y+.022)}`,onclick:ev=>{ev.stopPropagation();TNOPEN.delete(n.id);renderPage(i)}},n.t))}}
   // 빠른 회독: 판례·기출 상자 덮기 (누르면 그 상자만 열림)
