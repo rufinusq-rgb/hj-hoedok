@@ -183,7 +183,7 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .stch{font-size:11px;color:var(--ink-3);padding:6px 6px 1px 8px;font-weight:600}.stch.sec{padding-left:18px;font-weight:400}
 .strw{display:grid;grid-template-columns:14px 50px minmax(0,1fr) auto;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1.35}
 .strw .stc{font-size:11px;color:var(--st-ink);background:var(--st-soft);border-radius:4px;padding:0 6px;line-height:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.strw .stc.many{background:none;border:1px solid var(--st-line)}
+.strw .stc.many{}
 .strw.open{background:var(--well)}
 .stx{margin:0 6px 6px 24px;padding:4px 6px;border-left:2px solid var(--st-line);display:grid;gap:3px}
 .stxr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px}
@@ -773,7 +773,7 @@ function renderStats(){
     const n=new Set(refs.map(x=>x.p)).size; /* 인용된 쪽 수 */
     const r=el('div',{class:'strw'+(ai&&ai[1]?' imp':'')+(on?'':' off')+(open?' open':''),'data-art':id,onclick:()=>{if(!on)return;if(here||n===1){go(refs[0]);return}open?STOPEN.delete(id):STOPEN.add(id);renderTree()}},
       el('span',{class:'sts'},ai&&ai[1]?'★':''),el('span',{class:'stn'},a.art+'조'+a.sub),el('span',{class:'stt'},ai?ai[0]:'',mnemOf(law,a.art,a.sub)&&U.stMn!==false?el('small',{class:'stm'},mnemOf(law,a.art,a.sub)):null),
-      on?el('span',{class:'stc'+(n>1&&!here?' many':'')},here||n===1?pageLabel(refs[0].p).replace(/쪽$/,''):n+' '+(open?'▴':'▾')):el('span'));
+      on?el('span',{class:'stc'+(n>1&&!here?' many':'')},pageLabel(refs[0].p).replace(/쪽$/,'')+(here||n===1?'':' '+(open?'▴':'▾'))):el('span'));
     if(!open||here)return r;
     /* 펼침: 단원(Ⅰ 단계까지 제목)별로 묶어 쪽 번호 */
     const box=el('div',{class:'stx'});const G=new Map();for(const x of refs){const u=unitName(x);if(!G.has(u))G.set(u,[]);G.get(u).push(x)}
@@ -801,7 +801,7 @@ function renderStats(){
     let ci=0;const ck=c=>{const [x,y]=c[0].split('의');return key(+x,y?'의'+y:'')};for(const a of list){while(ci<chs.length&&ck(chs[ci])<=key(a.art,a.sub)){const c=chs[ci++];t.append(el('div',{class:'stch'+(/절/.test(c[1])?' sec':'')},c[1]))}
       t.append(row(law,a,artInfo(law,a.art,a.sub)))}}
   if(!any)t.append(el('div',{class:'empty'},imp?'★ 중요 조문 중 교재에 나온 것이 아직 없습니다.':'이 회차에서 찾은 조문이 없습니다.'));
-  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:10px 6px'},'숫자는 교재 쪽입니다. 「3 ▾」처럼 화살표가 붙은 줄은 인용된 쪽이 여러 개라서, 누르면 단원별로 펼쳐지고, 쪽 번호를 누르면 그 자리로 갑니다. 한 곳뿐인 조문은 줄을 누르면 바로 갑니다. ★ = 12회 조문암기 자료의 굵은 글자. 「법 전체 목차」에서 흐린 줄은 아직 넣은 교재에 인용이 없는 조문입니다.'));
+  t.append(el('div',{style:'font-size:11px;color:var(--ink-3);padding:10px 6px'},'숫자는 교재 쪽(처음 나오는 쪽)입니다. 「37 ▾」처럼 화살표가 붙은 줄은 다른 쪽에도 나와서, 누르면 단원별로 쪽이 펼쳐지고, 쪽 번호를 누르면 그 자리로 갑니다. 한 곳뿐인 조문은 줄을 누르면 바로 갑니다. ★ = 12회 조문암기 자료의 굵은 글자. 「법 전체 목차」에서 흐린 줄은 아직 넣은 교재에 인용이 없는 조문입니다.'));
 }
 /* 리마인드 탭: 강사 리마인드(다음 회차 수업 첫머리)를 순서대로 떠올리기. 질문만 보이고 답 줄은 가려짐(누르면 열림). 화면 상태만, 기록 없음 */
 let RMOPEN=new Set();
