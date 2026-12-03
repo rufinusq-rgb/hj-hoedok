@@ -194,6 +194,8 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .strw .stn{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;white-space:nowrap}
 .strw .stt{color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .strw.imp .stt{color:var(--ink);font-weight:600}
+.strw .stm{margin-left:6px;font-size:11px;font-weight:400;color:var(--ink-3)}
+.jm{font-size:13px;color:var(--ink-2);margin-top:4px}
 .strw.off{cursor:default}.strw.off .stn,.strw.off .stt{color:var(--ink-3);font-weight:400}
 .stp{display:flex;gap:3px;justify-content:flex-end;flex-wrap:wrap}
 .stpg{border:0;background:var(--st-soft);color:var(--st-ink);border-radius:4px;padding:0 5px;font-size:11px;line-height:18px;min-width:22px;font-variant-numeric:tabular-nums;cursor:pointer}
@@ -741,6 +743,7 @@ const LAWORD=['행정소송법','행정심판법','행정소송규칙','행정�
 const CODE_DEFAULT=['행정소송법','행정심판법']; /* 12-03 사용자 결정: 조문 표시·조문 탭은 두 법만 (데이터의 다른 법 인용은 남겨 둠) */ /* 2차 시험 법전 수록 법령(시행령 포함) */
 /* 조문 제목과 중요 표시: 윤성봉 12회(26/11/6) 조문암기 자료. 1=굵은 글자(중요) */
 const ARTS={"행정소송법":{"1":["목적",0],"2":["정의",1],"3":["행정소송의 종류",1],"4":["항고소송",1],"5":["국외에서의 기간",0],"6":["명령ㆍ규칙의 위헌판결등 공고",0],"7":["사건의 이송",0],"8":["법적용예",1],"9":["재판관할",1],"10":["관련청구소송의 이송 및 병합",1],"11":["선결문제",1],"12":["원고적격",1],"13":["피고적격",1],"14":["피고경정",1],"15":["공동소송",0],"16":["제3자의 소송참가",1],"17":["행정청의 소송참가",0],"18":["행정심판과의 관계",1],"19":["취소소송의 대상",1],"20":["제소기간",1],"21":["소의 변경",1],"22":["처분변경으로 인한 소의 변경",1],"23":["집행정지",1],"24":["집행정지의 취소",0],"25":["행정심판기록의 제출명령",0],"26":["직권심리",1],"27":["재량처분의 취소",0],"28":["사정판결",1],"29":["취소판결등의 효력",1],"30":["취소판결등의 기속력",1],"31":["제3자에 의한 재심청구",1],"32":["소송비용의 부담",0],"33":["소송비용에 관한 재판의 효력",0],"34":["거부처분취소판결의 간접강제",1],"35":["무효등 확인소송의 원고적격",1],"36":["부작위위법확인소송의 원고적격",1],"37":["소의 변경",1],"38":["준용규정",1],"39":["피고적격",1],"40":["재판관할",1],"41":["제소기간",0],"42":["소의 변경",0],"43":["가집행선고의 제한",0],"44":["준용규정",1],"45":["소의 제기",0],"46":["준용규정",0]},"행정심판법":{"1":["목적",0],"2":["정의",1],"3":["행정심판의 대상",1],"4":["특별행정심판 등",0],"5":["행정심판의 종류",1],"6":["행정심판위원회의 설치",1],"7":["행정심판위원회의 구성",0],"8":["중앙행정심판위원회의 구성",0],"9":["위원의 임기 및 신분보장 등",0],"10":["위원의 제척ㆍ기피ㆍ회피",0],"11":["벌칙 적용 시의 공무원 의제",0],"12":["위원회의 권한 승계",0],"13":["청구인 적격",1],"14":["법인이 아닌 사단 또는 재단의 청구인 능력",0],"15":["선정대표자",0],"16":["청구인의 지위 승계",0],"17":["피청구인의 적격 및 경정",1],"18":["대리인의 선임",0],"18의2":["국선대리인",0],"19":["대표자 등의 자격",0],"20":["심판참가",0],"21":["심판참가의 요구",0],"22":["참가인의 지위",0],"23":["심판청구서의 제출",1],"24":["피청구인의 심판청구서 등의 접수ㆍ처리",1],"25":["피청구인의 직권취소등",1],"26":["위원회의 심판청구서 등의 접수ㆍ처리",0],"27":["심판청구의 기간",1],"28":["심판청구의 방식",1],"29":["청구의 변경",0],"30":["집행정지",1],"31":["임시처분",1],"32":["보정",0],"33":["주장의 보충",0],"34":["증거서류 등의 제출",0],"35":["자료의 제출 요구 등",0],"36":["증거조사",0],"37":["절차의 병합 또는 분리",0],"38":["심리기일의 지정과 변경",0],"39":["직권심리",0],"40":["심리의 방식",0],"41":["발언 내용 등의 비공개",0],"42":["심판청구 등의 취하",0],"43":["재결의 구분",1],"43의2":["조정",0],"44":["사정재결",1],"45":["재결 기간",0],"46":["재결의 방식",0],"47":["재결의 범위",1],"48":["재결의 송달과 효력 발생",1],"49":["재결의 기속력 등",1],"50":["위원회의 직접 처분",1],"50의2":["위원회의 간접강제",1],"51":["행정심판 재청구의 금지",1],"52":["전자정보처리조직을 통한 심판청구 등",0],"53":["전자서명등",0],"54":["전자정보처리조직을 이용한 송달 등",0],"55":["증거서류 등의 반환",0],"56":["주소 등 송달장소 변경의 신고의무",0],"57":["서류의 송달",0],"58":["행정심판의 고지",1],"59":["불합리한 법령 등의 개선",0],"60":["조사ㆍ지도 등",0],"61":["권한의 위임",0]}};
+function mnemOf(law,art,sub){const m=(typeof D!=='undefined'&&D&&D.mnem)||{};return m[law+'|'+art+(sub||'')]||''}
 function artInfo(law,art,sub){const m=ARTS[law];return m?m[String(art)+(sub||'')]||null:null}
 function codeLaws(){return CODE_DEFAULT}
 function inCode(t){const l=String(t.law||'').replace(/ 시행령$/,'');return codeLaws().includes(l)}
@@ -762,14 +765,14 @@ function renderStats(){
   const go=r=>jumpTo(r.p,r.r[0][1],true,pad(r.r[0],.006,.004));
   const seg=(opts,cur,set)=>el('div',{class:'seg stseg'},...opts.map(([v,n])=>el('button',{'aria-pressed':String(cur===v),onclick:()=>{set(v);saveU();renderTree()}},n)));
   t.append(el('div',{class:'sttools'},
-    el('div',{class:'strow'},el('button',{class:'tb primary',onclick:openArtQuiz},'조문 퀴즈'),seg([[false,'전체'],[true,'★ 중요만']],imp,v=>U.stImp=v)),
+    el('div',{class:'strow'},el('button',{class:'tb primary',onclick:openArtQuiz},'조문 퀴즈'),seg([[false,'전체'],[true,'★ 중요만']],imp,v=>U.stImp=v),Object.keys(D.mnem||{}).length?seg([[true,'연상'],[false,'연상 끄기']],U.stMn!==false,v=>U.stMn=v):null),
     seg([['book','교재에 나온 조문'],['all','법 전체 목차']],view,v=>U.stView=v)));
   /* 한 줄: ★ · 조 번호 · 제목 · 쪽 번호들 */
   const unitName=r=>{const h=headBefore(r.p,r.r[0][1],h=>h.lv>=2&&h.lv<=4);return h?h.t.replace(/^(제\s*\d+\s*[장절항]|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIV]+\.?)\s*/,''):''};
   const row=(law,a,ai,here)=>{const refs=a.refs.slice().sort((x,y)=>x.p-y.p||x.r[0][1]-y.r[0][1]);const on=refs.length>0;const id=law+'|'+a.art+a.sub;const open=STOPEN.has(id);
     const n=new Set(refs.map(x=>x.p)).size; /* 인용된 쪽 수 */
     const r=el('div',{class:'strw'+(ai&&ai[1]?' imp':'')+(on?'':' off')+(open?' open':''),'data-art':id,onclick:()=>{if(!on)return;if(here||n===1){go(refs[0]);return}open?STOPEN.delete(id):STOPEN.add(id);renderTree()}},
-      el('span',{class:'sts'},ai&&ai[1]?'★':''),el('span',{class:'stn'},a.art+'조'+a.sub),el('span',{class:'stt'},ai?ai[0]:''),
+      el('span',{class:'sts'},ai&&ai[1]?'★':''),el('span',{class:'stn'},a.art+'조'+a.sub),el('span',{class:'stt'},ai?ai[0]:'',mnemOf(law,a.art,a.sub)&&U.stMn!==false?el('small',{class:'stm'},mnemOf(law,a.art,a.sub)):null),
       on?el('span',{class:'stc'+(n>1&&!here?' many':'')},here||n===1?pageLabel(refs[0].p).replace(/쪽$/,''):n+' '+(open?'▴':'▾')):el('span'));
     if(!open||here)return r;
     /* 펼침: 단원(Ⅰ 단계까지 제목)별로 묶어 쪽 번호 */
@@ -832,7 +835,7 @@ function runArt(list,body,close){const K={q:list.slice(),all:list.slice(),n:list
         el('div',{class:'acts'},wr.length?el('button',{class:'tb primary',onclick:()=>runArt(wr,body,close)},'틀린 것만 다시 ('+wr.length+')'):null,el('button',{class:'tb',onclick:()=>openArtQuiz()},'처음으로'),el('button',{class:'tb',onclick:close},'닫기'))));return}
     const a=K.q[0],key=a.law+'|'+a.k,no='제'+a.art+'조'+a.sub;
     const refs=items('stats').filter(x=>x.law===a.law&&x.art===a.art&&(x.sub||'')===a.sub);const pgs=[...new Map(refs.map(r=>[r.p,r])).values()].sort((x,y)=>x.p-y.p);
-    const ans=el('div',{class:'ja',hidden:true},JQ.dir==='n2t'?a.t:no);
+    const mn=mnemOf(a.law,a.art,a.sub);const ans=el('div',{class:'ja',hidden:true},JQ.dir==='n2t'?a.t:no,mn?el('div',{class:'jm'},'연상 · '+mn):null);
     const judge=el('div',{class:'acts',hidden:true},el('button',{class:'o',onclick:()=>grade('ok')},'맞힘'),el('button',{onclick:()=>grade('half')},'헷갈림'),el('button',{class:'x',onclick:()=>grade('ng')},'모름'));
     const show=el('button',{class:'tb primary',onclick:()=>{ans.hidden=false;judge.hidden=false;show.hidden=true}},'답 보기');
     const r=(U.jres||{})[key];
@@ -1930,7 +1933,7 @@ async function loadRounds(){
   got.sort((a,b)=>a.r===LEG?-1:b.r===LEG?1:a.first-b.first);
   const parts=got.map(g=>g.j),RK=got.map(g=>g.r);
   if(!parts.length)throw new Error('교재가 기기에 없습니다');
-  const M={pages:[],heads:[],blanks:[],links:[],dumunja:[],stats:[],caseMarks:[],proseMarks:[],skips:[],tnotes:[],reminds:[],search:[],maps:{},rounds:[]};
+  const M={pages:[],heads:[],blanks:[],links:[],dumunja:[],stats:[],caseMarks:[],proseMarks:[],skips:[],tnotes:[],reminds:[],search:[],maps:{},rounds:[],mnem:{}};
   let off=0;
   parts.forEach((R,ri)=>{const rk=RK[ri];const pre=rk===LEG?'':rk+':';const P=x=>x==null||!pre?x:pre+x;
     const part=String(R.range||'').split(' (')[0]||R.title;const Q=q=>(typeof q==='number'&&rk!==LEG)?parseInt(rk.slice(1),10)*1000+q:q; /* 2편부터는 문항 번호가 1편과 겹치지 않게 */
@@ -1944,6 +1947,7 @@ async function loadRounds(){
       if(k==='blanks')y.q=x.qr?QR(x.q,x.qr):Q(y.q);
       M[k].push(y)}
     for(const q of (R.search||[]))M.search.push([q[0]+off,...q.slice(1)]);
+    Object.assign(M.mnem,R.mnem||{}); /* 조문 연상법 '법|조' → 짧은 말 (강의 내용이라 저장소가 아니라 묶음에 둠) */
     for(const [k,v] of Object.entries(R.maps||{}))M.maps[P(k)]=v;
     (R.scholars||[]).forEach(g=>{M.scholars=M.scholars||[];M.scholars.push({...g,part,items:g.items.map(it=>({...it,p:it.p.map(x=>x+off)}))})});
     if(R.quiz){M.quiz=M.quiz||{title:R.quiz.title,items:[]};R.quiz.items.forEach(it=>M.quiz.items.push({...it,q:Q(it.q),no:it.q,part:R.quiz.part||part,qt:R.quiz.title,key:(pre||'')+it.q,dir:'quiz/'+rk+'/'}))}
