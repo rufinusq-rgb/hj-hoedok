@@ -42,7 +42,7 @@
 #sideOpen{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));z-index:30;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 12px;font-size:13px;box-shadow:var(--shadow);opacity:.9}
 #penUndo{position:fixed;right:calc(10px + env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:31;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;line-height:1;box-shadow:var(--shadow);opacity:.85;touch-action:manipulation}
 #penUndo:active{background:var(--well)}
-#cmBtn,#tabSc,#quizBtn,#qsBtn{display:none!important} /* 쪽지시험·쪽지 범위: 인사 앱용, 행쟁은 복습시험을 넣지 않기로 함(12-03) */
+#cmBtn,#tabSc{display:none!important} /* 행쟁은 복습시험을 넣지 않고, 쪽지시험 자리에 사례과제(문제 + 해설 원본)만 넣음(12-03) */
 
 /* 두문자 탭 */
 .dml{display:inline-flex;align-items:center;gap:4px;flex:none;border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:var(--panel);color:var(--ink);font:inherit}
@@ -430,7 +430,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
       <button class="tb" id="tnBtn" aria-pressed="true" title="리마인드에서 강사가 보충·정정·강조한 말을 교재 그 자리에 작은 표로">강사 메모</button>
       <button class="tb" id="fastBtn" aria-pressed="false" title="빠른 회독: 판례 상자·기출 문제 상자를 덮어 본문만 읽기 (복습방법 노트)">빠른 회독</button>
       <button class="tb" id="kwBtn" aria-pressed="true" title="읽기 화면에서 쪽지시험 키워드에 연분홍 형광펜">키워드</button>
-      <button class="tb" id="qsBtn" aria-pressed="true" title="쪽지시험 답이 있는 범위를 왼쪽 여백에 보라 세로선으로 표시">쪽지 범위</button>
+      <button class="tb" id="qsBtn" aria-pressed="true" title="사례과제 답과 관련된 교재 범위를 왼쪽 여백에 보라 세로선으로 표시">사례 범위</button>
       <button class="tb" id="stBtn" aria-pressed="true" title="조문 표시">조문</button>
       <button class="tb" id="cmBtn" aria-pressed="true" title="판례의 쟁점·사실·결론 표시">판례</button>
       <button class="tb" id="pmBtn" aria-pressed="true" title="공헌·비판 같은 짝 구조를 여백에 표시">공헌·비판</button>
@@ -444,7 +444,7 @@ textarea.dump{width:100%;min-height:160px;font:12px/1.4 ui-monospace,monospace;b
         <button id="fitBtn" aria-pressed="false" title="한 화면에 쪽 전체가 들어오게">한눈에</button>
       </div>
       <span class="spacer"></span>
-      <button class="tb primary" id="quizBtn">쪽지시험</button>
+      <button class="tb primary" id="quizBtn">사례과제</button>
       <button class="tb" id="wrongBtn">틀린 빈칸</button>
       <button class="tb" id="finalBtn">시험 직전</button>
       <div class="more">
@@ -717,7 +717,7 @@ function renderPage(i){
   // 쪽지 답 범위
   if(U.qs!==false&&!R&&D.qspans){const qsUsed={};for(const sp of D.qspans){if(sp.p!==i||(typeof BQ==='number'&&BQ&&sp.q!==BQ)||BQ==='mine')continue;const x=.035;
     ov.append(el('div',{class:'qsp',style:`left:${pct(x)};top:${pct(sp.y)};height:${pct(sp.h)}`}));
-    ov.append(el('span',{class:'qsl',style:`left:${pct(x)};top:${pct(sp.y+.024)}`,title:'쪽지 '+qLbl(sp.q)+' 문제 보기',onclick:ev=>{ev.stopPropagation();openQuiz(sp.q)}},'Q'+qNo(sp.q)))}}
+    ov.append(el('span',{class:'qsl',style:`left:${pct(x)};top:${pct(sp.y+.024)}`,title:'사례과제 '+qLbl(sp.q)+' 문제 보기',onclick:ev=>{ev.stopPropagation();openQuiz(sp.q)}},'Q'+qNo(sp.q)))}}
   // 메모
   const N=NOTES['p'+sk(i)];
   if(N)for(const m of N.memos)ov.append(memoEl(i,m));
@@ -1412,7 +1412,7 @@ function openWrong(){
 function openFinal(){
   const body=el('div',{class:'sb'});
   sheet('시험 직전 모아보기',body);
-  if(D.quiz){const weak=D.quiz.items.filter(it=>{const r=U.qres[it.key];return !r||r.last!=='o'});body.append(el('h3',{style:'margin:0;font-size:14px'},'쪽지시험: 아직 ○가 아닌 문항 '+weak.length+'개'));body.append(el('div',{class:'qrow'},...weak.map(it=>el('button',{class:'chip',onclick:()=>openQuiz(it.q)},qLbl(it.q)+' '+(U.qres[it.key]?({s:'△',x:'✕'})[U.qres[it.key].last]:'안 풂')))))}
+  if(D.quiz){const weak=D.quiz.items.filter(it=>{const r=U.qres[it.key];return !r||r.last!=='o'});body.append(el('h3',{style:'margin:0;font-size:14px'},'사례과제: 아직 ○가 아닌 문항 '+weak.length+'개'));body.append(el('div',{class:'qrow'},...weak.map(it=>el('button',{class:'chip',onclick:()=>openQuiz(it.q)},qLbl(it.q)+' '+(U.qres[it.key]?({s:'△',x:'✕'})[U.qres[it.key].last]:'안 풂')))))}
   const ds=items('dumunja');
   body.append(el('h3',{style:'margin:0;font-size:14px'},'두문자 '+ds.length+'개'));
   if(!ds.length)body.append(el('p',{},'이 회차에는 아직 두문자가 없습니다. 검수·편집 → "두문자 추가"로 넣을 수 있습니다.'));
@@ -1426,7 +1426,7 @@ function openFinal(){
 function openStats(){
   const body=el('div',{class:'sb'});sheet('회독 기록 · '+D.title,body);
   const bs=items('blanks');const done=bs.filter(b=>U.res[b.id]);const ng=bs.filter(b=>U.res[b.id]&&U.res[b.id].last==='ng');
-  body.append(el('dl',{class:'kv'},el('dt',{},'범위'),el('dd',{},D.range),el('dt',{},'쪽지시험'),el('dd',{},D.exam),el('dt',{},'빈칸'),el('dd',{},bs.length+'개 · 한 번 이상 푼 칸 '+done.length+' · 마지막에 틀린 칸 '+ng.length),
+  body.append(el('dl',{class:'kv'},el('dt',{},'범위'),el('dd',{},D.range),el('dt',{},'복습시험'),el('dd',{},D.exam),el('dt',{},'빈칸'),el('dd',{},bs.length+'개 · 한 번 이상 푼 칸 '+done.length+' · 마지막에 틀린 칸 '+ng.length),
     el('dt',{},'검수'),el('dd',{},U.confirmed?'확정 '+U.confirmed:'검수 전'),el('dt',{},'저장 위치'),el('dd',{},Store.mode==='db'?'계정에 저장 (다른 기기에서도 이어짐)':'이 브라우저에만 저장 (백업을 자주 내보내세요)')));
   const units=heads().filter(h=>h.lv<=2&&h.lv>=1);
   const tb=el('div',{style:'display:grid;gap:4px'});
@@ -1599,7 +1599,7 @@ function qImg(it,part,k){const x=it[part][k];const r=x.r;const ar=(r[2]*595)/(r[
 const QMARK={o:'○',s:'△',x:'✕'};
 function qBadge(it){const r=U.qres[it.key];return el('span',{class:'qbadge'+(r?' '+r.last:'')},r?QMARK[r.last]+' '+md(r.d)+(r.n>1?' · '+r.n+'번째':''):'안 풂')}
 function openQuiz(q){
-  if(!D.quiz){toast('이 회차에는 쪽지시험이 없습니다');return}
+  if(!D.quiz){toast('아직 넣은 사례과제가 없습니다');return}
   const its=D.quiz.items;const body=el('div',{class:'sb'});
   sheet(D.quiz.title+' · '+its.length+'문항',body);
   if(q){quizCard(body,its.findIndex(it=>it.q===q));return}
@@ -1970,7 +1970,7 @@ async function loadRounds(){
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}}
   }catch(e){console.warn('patches',e)}
   const f=M.rounds[0],l=M.rounds[M.rounds.length-1];
-  M.title=M.rounds.length>1?f.part+'~'+l.part:f.title;if(M.quiz&&M.rounds.length>1)M.quiz.title='쪽지시험';
+  M.title=M.rounds.length>1?f.part+'~'+l.part:f.title;if(M.quiz&&M.rounds.length>1)M.quiz.title='사례과제';
   M.range=M.rounds.map(r=>r.title+': '+r.range).join(' / ');
   M.exam=M.rounds.map(r=>r.exam).join(' / ');
   return M}
