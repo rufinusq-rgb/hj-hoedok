@@ -2062,6 +2062,8 @@ async function loadRounds(){
       if(!X||typeof X.qbase!=='number')continue;const QP=(q,qr)=>typeof q!=='number'?q:qr?QR0(q,qr):X.qbase+q;
       if(X.quiz&&X.quiz.items){M.quiz=M.quiz||{title:X.quiz.title,items:[]};X.quiz.items.forEach(it=>M.quiz.items.push({...it,q:X.qbase+it.q,no:it.q,part:X.quiz.part||X.quiz.title,qt:X.quiz.title,key:'p:'+pid+':'+it.q,dir:'quiz/'+pid+'/'}))}
       if(X.mnem)Object.assign(M.mnem,X.mnem); /* 조문 연상 보충(추가 파일) */
+      for(const d of X.dumunja||[]){const r=RO[d.rk];if(!r)continue;const pf=d.rk===LEG?'':d.rk+':'; /* 추가 파일의 강사 두문자(교재 글자 위 자리 포함) */
+        M.dumunja.push({...d,p:d.p+r.start,t:(d.t||[]).map(t=>({...t,p:t.p+r.start})),ans:(d.ans||[]).map(x=>({...x,p:x.p+r.start})),cue:d.cue?pf+d.cue:null})}
       for(const b of X.blanks||[]){const r=RO[b.rk];if(!r)continue;M.blanks.push({...b,id:(b.rk===LEG?'':b.rk+':')+b.id,p:b.p+r.start,q:QP(b.q,b.qr)})}
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}}
   }catch(e){console.warn('patches',e)}
