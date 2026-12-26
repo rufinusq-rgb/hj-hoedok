@@ -244,6 +244,9 @@ body.noside #back{left:calc(16px + env(safe-area-inset-left,0px))}
 .skipshow span{position:absolute;right:4px;top:-9px;background:#eef0f4;color:#5b6474;font-size:10px;padding:0 4px;border-radius:4px;pointer-events:auto;cursor:pointer}
 .jq{font-size:22px;font-weight:700;text-align:center;padding:18px 6px;color:var(--ink)}.jq small{display:block;font-size:12px;font-weight:400;color:var(--ink-3);margin-bottom:6px}
 .ja{font-size:18px;text-align:center;padding:10px;border-radius:8px;background:var(--well);color:var(--ink)}
+/* 합격자 두문자 카드 */
+.dmq{border:1px solid var(--line);border-radius:10px;padding:14px 12px;display:grid;gap:8px}.dmq .t{font-size:17px;font-weight:600}.dmq .d,.dma .d{font-size:20px;font-weight:700;color:var(--dm,#2563eb);letter-spacing:.05em}
+.dma{background:rgba(127,127,127,.12);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.dma .l{font-size:14px;color:var(--ink)}
 .gcb{font-size:10px;line-height:16px;padding:0 5px;border-radius:4px;margin-left:4px;flex:none;background:#e4ecf7;color:#2c4f80;font-weight:700;cursor:pointer}
 .iss{display:grid;gap:6px}.iss button{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
 .iss button .k{font-weight:700;color:#2c4f80}.iss button .h{color:var(--ink-2)}.iss button .pg{color:var(--ink-3);font-size:12px}.iss button[disabled]{opacity:.5;cursor:default}
@@ -1082,7 +1085,7 @@ function buildTree(){
 }
 let collapsed=new Set();
 let GCM=null,GCK='';
-function gcMap(){const its=D.quiz?D.quiz.items.filter(it=>it.iss):[];const k=its.length+':'+heads().length;if(GCM&&GCK===k)return GCM;GCK=k;GCM={};
+function gcMap(){const its=D.quiz?D.quiz.items.filter(it=>it.iss&&!it.dm):[];const k=its.length+':'+heads().length;if(GCM&&GCK===k)return GCM;GCK=k;GCM={};
   for(const it of its){const seen=new Set();for(const x of it.iss){const h=issHead(x);if(!h||seen.has(h.id))continue;seen.add(h.id);(GCM[h.id]=GCM[h.id]||[]).push(it)}}return GCM}
 /* 백지 목차: 장·절·항이나 하위 목차가 있는 제목을 골라 하위 목차를 빈 종이에 써 보고 맞춰 본다 */
 function bkKids(h){const find=ns=>{for(const n of ns){if(n.h.id===h.id)return n;const r=find(n.kids);if(r)return r}return null};return find(buildTree())}
@@ -1355,6 +1358,7 @@ function renderDmTab(){
     el('div',{class:'r'},startBtn,
       el('button',{class:'chip','aria-pressed':String(DMV.hideL),onclick:()=>{DMV.hideL=!DMV.hideL;renderTree()}},'글자 가리기'),
       el('button',{class:'chip','aria-pressed':String(DMV.hideC),onclick:()=>{DMV.hideC=!DMV.hideC;renderTree()}},'주제 가리기'))));
+  if(hasDmx()){const n=D.quiz.items.filter(it=>it.dm).length;t.append(el('div',{class:'dmctl'},el('div',{class:'r'},el('button',{class:'tb',onclick:()=>{U.qPart='두문자';saveU();openQuiz()}},'합격자 두문자 '+n+'개 풀기'),el('span',{style:'font-size:12px;color:var(--ink-3)'},'쟁점 → 두문자 · 교재 위치로 바로 가기'))))}
   if(!ds.length){t.append(el('div',{class:'empty'},'아직 두문자가 없습니다. 위쪽 「두문자」 모드에서 「＋두문자」로 만들 수 있습니다.'));return}
   const cb=(ids,lab)=>{const on=ids.length&&ids.every(id=>S.has(id));const some=!on&&ids.some(id=>S.has(id));const c=el('input',{type:'checkbox','aria-label':lab,onclick:e=>e.stopPropagation(),onchange:e=>{dmToggle(ids,e.target.checked);Q.range=dmSelSet().size?'chk':'all';saveU();renderTree()}});c.checked=!!on;c.indeterminate=some;return c};
   const hideT=s=>s.replace(/[^\s]/g,'＿').slice(0,14);
@@ -1666,20 +1670,25 @@ function qImg(it,part,k){const x=it[part][k];const r=x.r;const ar=(r[2]*595)/(r[
   return el('div',{class:'qimg',style:`aspect-ratio:${ar};background-image:url("${src}");background-size:${100/r[2]}% auto;background-position:${r[0]/(1-r[2])*100}% ${r[3]>=1?0:(r[1]/(1-r[3])*100)}%`})}
 const QMARK={o:'○',s:'△',x:'✕'};
 function qBadge(it){const r=U.qres[it.key];return el('span',{class:'qbadge'+(r?' '+r.last:'')},r?QMARK[r.last]+' '+md(r.d)+(r.n>1?' · '+r.n+'번째':''):'안 풂')}
-function hasGichul(){return !!(D.quiz&&D.quiz.items.some(it=>it.iss))}
+function hasGichul(){return !!(D.quiz&&D.quiz.items.some(it=>it.iss&&!it.dm))}
+function hasDmx(){return !!(D.quiz&&D.quiz.items.some(it=>it.dm))}
+function quizTitle(){const ps=[...new Set(D.quiz.items.map(it=>it.part))];const n=x=>x==='기출'?'기출':x==='두문자'?'두문자':'사례과제';const O=['사례과제','기출','두문자'];const L=O.filter(x=>ps.map(n).includes(x));return L.join('·')}
 function openQuiz(q,only){
   if(!D.quiz){toast('아직 넣은 사례과제가 없습니다');return}
   const all=D.quiz.items;const body=el('div',{class:'sb'});
   const parts=[...new Set(all.map(it=>it.part))];
   let its=only?all.filter(it=>only.includes(it.q)):(U.qPart&&parts.includes(U.qPart)?all.filter(it=>it.part===U.qPart):all);
-  sheet((only?'이 목차가 나온 기출':D.quiz.title)+' · '+its.length+'문항',body);
+  sheet((only?'이 목차가 나온 기출':!only&&U.qPart&&parts.includes(U.qPart)?(U.qPart==='두문자'?'합격자 두문자':U.qPart):D.quiz.title)+' · '+its.length+'문항',body);
   if(q){quizCard(body,all.findIndex(it=>it.q===q));return}
-  body.append(el('p',{},hasGichul()?'문제를 보고 쟁점과 답안 목차를 먼저 떠올린 뒤(말로 해도, 종이에 써도 됨) 「답 보기」로 맞춰 봅니다. 기출은 해설 원본이 없어 쟁점과 교재 위치를 보여 줍니다. ○ 다 맞음 · △ 뼈대는 맞고 일부 빠짐 · ✕ 못 떠올림':'문제를 보고 답을 떠올린 뒤(말로 해도, 종이에 써도 됨) 「답 보기」로 해설 원본과 맞춰 봅니다. ○ 다 맞음 · △ 뼈대는 맞고 일부 빠짐 · ✕ 못 떠올림'));
+  const dmOnly=its.length&&its.every(it=>it.dm);
+  if(dmOnly)body.append(el('div',{class:'qrow'},el('span',{style:'font-size:13px;color:var(--ink-3)'},'두문자 풀 때'),...[['A','쟁점 → 두문자·풀이'],['B','두문자 → 풀이']].map(([v,l])=>el('button',{class:'chip'+((U.qDmDir||'A')===v?' on':''),'aria-pressed':String((U.qDmDir||'A')===v),onclick:()=>{U.qDmDir=v;saveU();openQuiz(null,only)}},l))));
+  if(dmOnly)body.append(el('p',{},'합격자가 정리한 두문자(기합격자·강사 두문자 모음)입니다. 쟁점을 보고 두문자와 풀이를 떠올린 뒤 「답 보기」로 맞춰 봅니다. 교재 위치는 Claude가 교재 목차에 맞춰 붙였습니다. ○ 다 떠올림 · △ 일부 · ✕ 못 떠올림'));
+  else body.append(el('p',{},hasGichul()?'문제를 보고 쟁점과 답안 목차를 먼저 떠올린 뒤(말로 해도, 종이에 써도 됨) 「답 보기」로 맞춰 봅니다. 기출은 해설 원본이 없어 쟁점과 교재 위치를 보여 줍니다. ○ 다 맞음 · △ 뼈대는 맞고 일부 빠짐 · ✕ 못 떠올림':'문제를 보고 답을 떠올린 뒤(말로 해도, 종이에 써도 됨) 「답 보기」로 해설 원본과 맞춰 봅니다. ○ 다 맞음 · △ 뼈대는 맞고 일부 빠짐 · ✕ 못 떠올림'));
   if(!only&&parts.length>1)body.append(el('div',{class:'qrow'},...['',...parts].map(p=>el('button',{class:'chip'+((U.qPart||'')===p?' on':''),'aria-pressed':String((U.qPart||'')===p),onclick:()=>{U.qPart=p;saveU();openQuiz()}},p||'전체'))));
   its.forEach((it,k)=>{const nb=items('blanks').filter(b=>b.q===it.q).length;const ix=all.indexOf(it);
     if(parts.length>1&&(k===0||its[k-1].part!==it.part))body.append(el('h3',{style:'margin:10px 0 0;font-size:15px'},it.part+(it.qt&&it.qt!==it.part?' · '+it.qt:'')));
     body.append(el('div',{class:'qc'},el('div',{class:'qrow'},el('span',{class:'num'},qNm(it.q)),el('span',{class:'qbadge'},it.type),qBadge(it),el('span',{class:'sp',style:'flex:1'}),
-      el('button',{class:'tb primary',onclick:()=>{body.textContent='';quizCard(body,ix,only)}},'풀기')),it.iss?null:qImg(it,'ask',0),
+      el('button',{class:'tb primary',onclick:()=>{body.textContent='';quizCard(body,ix,only)}},'풀기')),it.dm?el('div',{style:'font-size:14px'},(U.qDmDir==='B'?it.dm+' · ':'')+it.tq):it.iss?null:qImg(it,'ask',0),
       nb?el('div',{style:'font-size:12px;color:var(--ink-3)'},'교재 빈칸 '+nb+'개'):null))});
 }
 function headPath(h){if(h.lv<5)return h.t;const hs=heads();const ix=hs.findIndex(x=>x.id===h.id);for(let k=ix-1;k>=0;k--)if(hs[k].lv<h.lv&&hs[k].lv>=3)return hs[k].t+' › '+h.t;return h.t}
@@ -1689,9 +1698,12 @@ function quizCard(body,k,only){
   const seq=only?its.map((x,j)=>j).filter(j=>only.includes(its[j].q)):U.qPart&&!only?its.map((x,j)=>j).filter(j=>its[j].part===U.qPart):its.map((x,j)=>j);const at=seq.indexOf(k);const prv=at>0?seq[at-1]:null,nxt=at>=0&&at+1<seq.length?seq[at+1]:null;
   const spans=(D.qspans||[]).filter(s=>s.q===it.q);const nb=items('blanks').filter(b=>b.q===it.q);
   const goH=h=>{$('#sheet').hidden=true;jumpTo(h.p,Math.max(0,h.y-.02));updateSub()};
-  const issEl=it.iss?el('div',{class:'iss'},el('b',{style:'font-size:13px'},'쟁점과 교재 위치'),el('div',{style:'font-size:12px;color:var(--ink-3)'},'Claude가 교재 목차를 기준으로 정리한 쟁점 안내입니다(공식 해설 아님). 누르면 그 목차로 갑니다.'),
+  const issEl=it.iss?el('div',{class:'iss'},el('b',{style:'font-size:13px'},it.dm?'교재 위치':'쟁점과 교재 위치'),el('div',{style:'font-size:12px;color:var(--ink-3)'},it.dm?'Claude가 교재 목차에 맞춰 붙인 위치입니다. 누르면 그 목차로 갑니다.':'Claude가 교재 목차를 기준으로 정리한 쟁점 안내입니다(공식 해설 아님). 누르면 그 목차로 갑니다.'),
     ...it.iss.map(x=>{const h=issHead(x);return el('button',{disabled:!h,onclick:()=>h&&goH(h)},el('span',{class:'k'},x.t),el('span',{class:'h'},h?headPath(h):(x.ht||'')+' · 이 회차 묶음이 기기에 없음'),el('span',{class:'pg'},h?pageLabel(h.p):''))})):null;
-  const ans=el('div',{hidden:true,style:'display:grid;gap:8px'},it.ans.length?el('b',{style:'font-size:13px'},'해설 원본'):null,...it.ans.map((_,j)=>qImg(it,'ans',j)),issEl);
+  const dB=U.qDmDir==='B';
+  const dmQ=it.dm?el('div',{class:'dmq'},el('div',{class:'t'},it.tq),dB?el('div',{class:'d'},it.dm):null):null;
+  const dmA=it.dm?el('div',{class:'dma'},dB?null:el('div',{class:'d'},it.dm),...it.ta.map(x=>el('div',{class:'l'},x))):null;
+  const ans=el('div',{hidden:true,style:'display:grid;gap:8px'},dmA,it.ans.length?el('b',{style:'font-size:13px'},'해설 원본'):null,...it.ans.map((_,j)=>qImg(it,'ans',j)),issEl);
   const go=sp=>{$('#sheet').hidden=true;BQ=it.q;renderAll();jumpTo(sp.p,Math.max(0,sp.y-.02));updateSub()};
   const judgeQ=v=>{const r=U.qres[it.key]||{n:0,hist:[]};r.n++;r.last=v;r.d=today();r.hist=(r.hist||[]).concat([v]).slice(-20);U.qres[it.key]=r;saveU();
     if(nxt!=null){quizCard(body,nxt,only)}else{toast('마지막 문항입니다');openQuiz(null,only)}};
@@ -1700,7 +1712,7 @@ function quizCard(body,k,only){
   const show=el('button',{class:'tb primary',onclick:()=>{ans.hidden=false;jbar.hidden=false;show.hidden=true}},'답 보기');
   body.append(el('div',{class:'qrow'},el('button',{class:'chip',onclick:()=>openQuiz(null,only)},'← 문항 목록'),el('b',{},qLbl(it.q)),el('span',{class:'qbadge'},it.type),qBadge(it),el('span',{style:'flex:1'}),
       prv!=null?el('button',{class:'chip',onclick:()=>quizCard(body,prv,only)},'◀ 이전'):null,nxt!=null?el('button',{class:'chip',onclick:()=>quizCard(body,nxt,only)},'다음 ▶'):null),
-    ...it.ask.map((_,j)=>qImg(it,'ask',j)),show,ans,jbar,
+    dmQ,...it.ask.map((_,j)=>qImg(it,'ask',j)),show,ans,jbar,
     el('div',{class:'qrow',style:'font-size:12px'},el('span',{style:'color:var(--ink-3)'},spans.length?'교재에서 보기:':it.iss?'':'지금 넣은 교재 범위에는 이 문항의 답이 없습니다(해설만 보기).'),...spans.map(sp=>el('button',{class:'chip',onclick:()=>go(sp)},pageLabel(sp.p))),
       nb.length?el('button',{class:'chip',onclick:()=>{$('#sheet').hidden=true;BQ=it.q;if(!has('blank'))setMode('blank');else{renderAll();updateSub()}jumpTo(nb[0].p,Math.max(0,nb[0].r[0][1]-.25))}},'이 문항 빈칸 '+nb.length+'개 풀기'):null));
 }
@@ -2049,11 +2061,12 @@ async function loadRounds(){
     for(const pid of PT){let X=null;try{const x=await fetch('data/quiz/'+pid+'.json');if(x.ok)X=await x.json()}catch(e){}
       if(!X||typeof X.qbase!=='number')continue;const QP=(q,qr)=>typeof q!=='number'?q:qr?QR0(q,qr):X.qbase+q;
       if(X.quiz&&X.quiz.items){M.quiz=M.quiz||{title:X.quiz.title,items:[]};X.quiz.items.forEach(it=>M.quiz.items.push({...it,q:X.qbase+it.q,no:it.q,part:X.quiz.part||X.quiz.title,qt:X.quiz.title,key:'p:'+pid+':'+it.q,dir:'quiz/'+pid+'/'}))}
+      if(X.mnem)Object.assign(M.mnem,X.mnem); /* 조문 연상 보충(추가 파일) */
       for(const b of X.blanks||[]){const r=RO[b.rk];if(!r)continue;M.blanks.push({...b,id:(b.rk===LEG?'':b.rk+':')+b.id,p:b.p+r.start,q:QP(b.q,b.qr)})}
       for(const sp of X.qspans||[]){const r=RO[sp.rk];if(!r)continue;M.qspans=M.qspans||[];M.qspans.push({...sp,p:sp.p+r.start,q:QP(sp.q,sp.qr)})}}
   }catch(e){console.warn('patches',e)}
   const f=M.rounds[0],l=M.rounds[M.rounds.length-1];
-  M.title=M.rounds.length>1?f.part+'~'+l.part:f.title;if(M.quiz&&M.rounds.length>1)M.quiz.title=M.quiz.items.some(it=>it.iss)?'사례과제·기출':'사례과제';
+  M.title=M.rounds.length>1?f.part+'~'+l.part:f.title;if(M.quiz){const ps=[...new Set(M.quiz.items.map(it=>it.part))].map(x=>x==='기출'?'기출':x==='두문자'?'두문자':'사례과제');const L=['사례과제','기출','두문자'].filter(x=>ps.includes(x));if(M.rounds.length>1||L.length>1)M.quiz.title=L.join('·')}
   M.range=M.rounds.map(r=>r.title+': '+r.range).join(' / ');
   M.exam=M.rounds.map(r=>r.exam).join(' / ');
   return M}
@@ -2077,7 +2090,7 @@ function applyU(){applyMenu();applyEye();$('#bandBtn').setAttribute('aria-presse
 (async function boot(){
   try{D=await loadRounds()}catch(e){if(window.HJ){location.replace('index.html#stay');return}throw e}
   try{markExq()}catch(e){console.warn('markExq',e)}
-  try{if(hasGichul())$('#quizBtn').textContent='사례·기출'}catch(e){}
+  try{if(D.quiz){const t=quizTitle().replace('사례과제','사례');if(t!=='사례')$('#quizBtn').textContent=t}}catch(e){}
   $('#rangeLbl').textContent=D.rounds.length>1?D.title:D.title+' · '+D.rounds[0].range;
   applyLayout(false);buildPages();applyLayout(false);CUR=heads()[0];renderTree();renderCur();updateSub();
   await Store.init();
